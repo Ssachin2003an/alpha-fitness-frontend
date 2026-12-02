@@ -1,0 +1,133 @@
+/* ALPHA FITNESS PERSONAL STUDIO — legacy variable bridge.
+   Old --color-* names map to the Alpha brand tokens, so existing classes recolor automatically. */
+
+:root {
+  /* Alpha Red (text-safe on dark) */
+  --color-primary: #E01526;
+  --color-primary-dark: #C90012;
+  --color-primary-darker: #900309;
+  --color-primary-light: #FF3B47;
+
+  --color-primary-10: rgba(201, 0, 18, 0.12);
+  --color-primary-20: rgba(201, 0, 18, 0.22);
+  --color-primary-30: rgba(201, 0, 18, 0.38);
+
+  --color-bg-primary: #0B0B0D;
+  --color-bg-secondary: #121214;
+  --color-bg-tertiary: #171719;
+  --color-bg-light: #202023;
+
+  --color-text-primary: #F5F5F5;
+  --color-text-secondary: #A1A1AA;
+  --color-text-tertiary: #A1A1AA;
+  --color-text-muted: #7E7E87;
+
+  --color-border-primary: #353539;
+  --color-border-secondary: rgba(255, 255, 255, 0.06);
+
+  /* Status: silver/white for positive, red for danger — no off-brand hues */
+  --color-success: #F5F5F5;
+  --color-success-dark: #D9D9DC;
+  --color-warning: #D9D9DC;
+  --color-warning-dark: #A6A6A6;
+  --color-danger: #FF3B47;
+  --color-danger-dark: #C90012;
+  --color-info: #A6A6A6;
+  --color-info-dark: #7E7E87;
+}
+
+.accent-primary { color: var(--color-primary); }
+.bg-accent-primary { background-color: var(--color-primary-dark); }
+.border-accent-primary { border-color: var(--color-primary-dark); }
+.hover\:accent-primary:hover { color: var(--color-primary-light); }
+.hover\:bg-accent-primary:hover { background-color: var(--color-primary); }
+.hover\:border-accent-primary:hover { border-color: var(--color-primary-light); }
+.focus\:ring-accent-primary:focus { --tw-ring-color: var(--color-primary); }
+
+.gradient-primary-to-transparent {
+  background: linear-gradient(to right, var(--color-primary-dark), transparent);
+}
+.gradient-primary {
+  background: linear-gradient(135deg, #E5192B 0%, #C90012 50%, #900309 100%);
+}
+
+.icon-primary { color: var(--color-primary); }
+.icon-primary-bg {
+  background-color: var(--color-primary-10);
+  color: var(--color-primary-light);
+}
+
+.table-row-hover:hover { background-color: rgba(201, 0, 18, 0.07); }
+
+.animate-pulse-primary {
+  animation: pulse-soft 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+@keyframes pulse-soft {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.55; }
+}
+
+.badge-primary {
+  background-color: var(--color-primary-10);
+  color: var(--color-primary-light);
+  border-color: var(--color-primary-30);
+}
+
+.card-primary-hover {
+  transition: transform 0.25s cubic-bezier(.22, 1, .36, 1), border-color 0.25s ease, box-shadow 0.25s ease;
+  border-color: transparent;
+}
+.card-primary-hover:hover {
+  border-color: var(--color-primary-30);
+  box-shadow: 0 0 24px rgba(201, 0, 18, 0.18);
+  transform: translateY(-2px);
+}
+@media (hover: none) {
+  .card-primary-hover:hover { transform: none; }
+}
+
+.btn-primary {
+  background: linear-gradient(135deg, #E5192B 0%, #C90012 50%, #900309 100%);
+  color: #FFFFFF;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  min-height: 44px;
+  transition: background 0.2s ease, box-shadow 0.2s ease, transform 0.15s ease;
+}
+.btn-primary:hover:not(:disabled) {
+  background: linear-gradient(135deg, #FF3B47 0%, #E5192B 50%, #C90012 100%);
+  color: #FFFFFF;
+  box-shadow: 0 8px 26px rgba(201, 0, 18, 0.45);
+}
+.btn-primary:active:not(:disabled) { transform: scale(0.97); }
+.btn-primary:disabled { opacity: 0.45; cursor: not-allowed; }
+
+.btn-primary-outline {
+  border: 1px solid #4B4B52;
+  color: var(--color-text-primary);
+  background-color: transparent;
+  min-height: 44px;
+  transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+.btn-primary-outline:hover {
+  background-color: rgba(201, 0, 18, 0.08);
+  border-color: var(--color-primary-light);
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+  --tw-ring-color: var(--color-primary);
+  border-color: var(--color-primary-light);
+}
+
+::-webkit-scrollbar-thumb { background-color: #4B4B52; }
+::-webkit-scrollbar-thumb:hover { background-color: #C90012; }
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-pulse-primary,
+  .card-primary-hover,
+  .btn-primary,
+  .btn-primary-outline { animation: none !important; transition-duration: 0.01ms !important; }
+}

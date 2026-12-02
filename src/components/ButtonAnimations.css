@@ -1,0 +1,184 @@
+/* Button Animation Styles — ALPHA FITNESS PERSONAL STUDIO */
+
+/* Ripple Effect */
+.btn-animated {
+  position: relative;
+  overflow: hidden;
+  transform: translate3d(0, 0, 0);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.btn-animated .ripple {
+  position: absolute;
+  border-radius: 50%;
+  transform: scale(0);
+  animation: btn-ripple 0.6s linear;
+  background-color: rgba(255, 255, 255, 0.3);
+  pointer-events: none;
+}
+
+@keyframes btn-ripple {
+  to {
+    transform: scale(4);
+    opacity: 0;
+  }
+}
+
+/* Pulse Animation (named so it doesn't override Tailwind's animate-pulse) */
+.btn-pulse {
+  animation: btn-pulse-anim 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+
+@keyframes btn-pulse-anim {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.85; }
+}
+
+/* Hover Glow — Alpha Red */
+.btn-glow:hover,
+.btn-glow-blue:hover,
+.btn-glow-purple:hover {
+  box-shadow: 0 0 22px rgba(201, 0, 18, 0.5);
+}
+
+/* Click / Press */
+.btn-click {
+  transition: transform 0.15s cubic-bezier(.22, 1, .36, 1), background 0.2s ease, box-shadow 0.2s ease;
+}
+
+.btn-click:active {
+  transform: scale(0.97);
+}
+
+/* Floating */
+.btn-float {
+  animation: btn-float-anim 3s ease-in-out infinite;
+}
+
+@keyframes btn-float-anim {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-4px); }
+}
+
+/* Shine — metallic silver sweep */
+.btn-shine {
+  position: relative;
+  overflow: hidden;
+}
+
+.btn-shine::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(
+    to right,
+    rgba(217, 217, 220, 0) 0%,
+    rgba(217, 217, 220, 0.28) 50%,
+    rgba(217, 217, 220, 0) 100%
+  );
+  transform: skewX(-25deg);
+  pointer-events: none;
+}
+
+.btn-shine:hover::after {
+  animation: btn-shine-anim 1.5s infinite;
+}
+
+@keyframes btn-shine-anim {
+  100% { left: 125%; }
+}
+
+/* Expand — padding-free so layout doesn't shift */
+.btn-expand {
+  transition: letter-spacing 0.3s ease, background 0.2s ease;
+}
+
+.btn-expand:hover {
+  letter-spacing: 0.04em;
+}
+
+/* Underline slide (tertiary / text buttons) — red */
+.btn-underline {
+  position: relative;
+}
+.btn-underline::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  bottom: -2px;
+  width: 100%;
+  height: 2px;
+  background: #C90012;
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.3s cubic-bezier(.22, 1, .36, 1);
+}
+.btn-underline:hover::after,
+.btn-underline:focus-visible::after {
+  transform: scaleX(1);
+}
+
+/* Icon micro-interaction */
+.btn-icon-nudge svg {
+  transition: transform 0.25s cubic-bezier(.22, 1, .36, 1);
+}
+.btn-icon-nudge:hover svg {
+  transform: translateX(3px);
+}
+
+/* Loading state */
+.btn-loading {
+  position: relative;
+  pointer-events: none;
+  color: transparent !important;
+}
+.btn-loading::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 18px;
+  height: 18px;
+  margin: -9px 0 0 -9px;
+  border: 2px solid rgba(255, 255, 255, 0.3);
+  border-top-color: #fff;
+  border-radius: 50%;
+  animation: btn-spin 0.7s linear infinite;
+}
+
+@keyframes btn-spin {
+  to { transform: rotate(360deg); }
+}
+
+/* Visible focus */
+.btn-animated:focus-visible,
+.btn-click:focus-visible {
+  outline: 2px solid #FF3B47;
+  outline-offset: 2px;
+}
+
+/* Touch: no hover-dependent effects, clear pressed state */
+@media (hover: none) {
+  .btn-glow:hover,
+  .btn-glow-blue:hover,
+  .btn-glow-purple:hover { box-shadow: none; }
+  .btn-expand:hover { letter-spacing: normal; }
+  .btn-icon-nudge:hover svg { transform: none; }
+  .btn-shine:hover::after { animation: none; }
+  .btn-click:active { transform: scale(0.95); opacity: 0.9; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btn-pulse,
+  .btn-float,
+  .btn-shine:hover::after,
+  .btn-animated .ripple,
+  .btn-loading::before { animation: none; }
+  .btn-underline::after,
+  .btn-icon-nudge svg,
+  .btn-click,
+  .btn-expand { transition: none; }
+}
