@@ -72,6 +72,9 @@ function App() {
   const [showProfileModal, setShowProfileModal] = useState(false);
   const [showChangePasswordModal, setShowChangePasswordModal] = useState(false);
   const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const [tenantStatus, setTenantStatus] = useState<
+    'checking' | 'active' | 'suspended'
+  >('checking');
   const [currentUser, setCurrentUser] = useState<{
     id?: number;
     fullName?: string;
@@ -146,6 +149,64 @@ function App() {
   });
   const dropdownRef = useRef<HTMLDivElement>(null);
   const profileDropdownRef = useRef<HTMLDivElement>(null);
+
+  // Detect tenant suspension globally and monitor reactivation.
+  useEffect(() => {
+    const originalFetch = window.fetch.bind(window);
+
+    window.fetch = async (...args) => {
+      const response = await originalFetch(...args);
+
+      if (response.status === 423) {
+        setTenantStatus('suspended');
+      }
+
+      return response;
+    };
+
+    return () => {
+      window.fetch = originalFetch;
+    };
+  }, []);
+
+  // Check tenant status immediately and every 15 seconds.
+  useEffect(() => {
+    let isMounted = true;
+
+    const checkTenantStatus = async () => {
+      try {
+        const response = await fetch('/api/tenant/status', {
+          method: 'POST',
+          credentials: 'include'
+        });
+
+        if (!isMounted) return;
+
+        if (response.status === 423) {
+          setTenantStatus('suspended');
+          return;
+        }
+
+        if (response.ok) {
+          setTenantStatus('active');
+        }
+      } catch (error) {
+        console.error('Tenant status check failed:', error);
+      }
+    };
+
+    checkTenantStatus();
+
+    const interval = window.setInterval(
+      checkTenantStatus,
+      15000
+    );
+
+    return () => {
+      isMounted = false;
+      window.clearInterval(interval);
+    };
+  }, []);
 
   // Close the dropdowns when clicking/tapping outside
   useEffect(() => {
@@ -763,8 +824,70 @@ function App() {
     'flex items-center gap-3 w-full min-h-[44px] px-4 py-3 text-sm text-left text-[var(--text-2)] hover:bg-white/[0.04] hover:text-white transition-colors duration-200';
 
   return (
-    <MotionConfig reducedMotion="user">
-      {!isAuthenticated ? (
+  <MotionConfig transition={{ type: "spring" }}>
+    {tenantStatus === 'checking' ? (
+      <div className="min-h-screen bg-[#0B0B0D] flex flex-col items-center justify-center">
+        <img
+          src={logoImage}
+          alt="Alpha Fitness"
+          className="h-28 w-32 object-contain mb-6"
+        />
+        <div className="h-8 w-8 border-2 border-[#C90012] border-t-transparent rounded-full animate-spin" />
+        <p className="text-gray-400 mt-4 text-sm">
+          Checking website availability...
+        </p>
+      </div>
+    ) : tenantStatus === 'suspended' ? (
+      <div className="min-h-screen bg-[#0B0B0D] flex items-center justify-center px-6 py-12 relative overflow-hidden">
+
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(201,0,18,0.14),transparent_65%)]" />
+
+        <div className="relative z-10 max-w-xl w-full text-center">
+
+          <img
+            src={logoImage}
+            alt="Alpha Fitness"
+            className="h-32 w-36 object-contain mx-auto mb-8"
+          />
+
+          <div className="w-20 h-20 rounded-full border border-red-600/40 bg-red-600/10 flex items-center justify-center mx-auto mb-7">
+            <Lock className="w-9 h-9 text-red-500" />
+          </div>
+
+          <p className="text-red-500 uppercase tracking-[0.3em] text-xs font-semibold mb-4">
+            Website temporarily unavailable
+          </p>
+
+          <h1 className="text-3xl sm:text-5xl font-bold text-white mb-5">
+            Website Suspended
+          </h1>
+
+          <p className="text-gray-400 text-base sm:text-lg leading-relaxed mb-8">
+            Access to Alpha Fitness has been temporarily suspended
+            due to a subscription status issue.
+            Please contact the gym administrator for assistance.
+          </p>
+
+          <div className="border border-red-600/30 bg-[#151517] rounded-xl p-5 mb-8">
+            <div className="flex items-center justify-center gap-3 text-red-400">
+              <span className="w-2 h-2 rounded-full bg-red-500 animate-pulse" />
+              <span className="text-sm font-medium">
+                Waiting for website reactivation
+              </span>
+            </div>
+
+            <p className="text-gray-500 text-xs mt-3">
+              Access will automatically be restored once the website is enabled.
+            </p>
+          </div>
+
+          <p className="text-gray-600 text-xs tracking-wide">
+            ALPHA FITNESS · TRAIN HARD. LIVE STRONG.
+          </p>
+
+        </div>
+      </div>
+    ) : !isAuthenticated ? (
         // Show DeveloperLogin for /developer/login path, otherwise show regular Login
         isDeveloperLoginPath ? (
           <DeveloperLogin onLogin={handleDeveloperLogin} />
